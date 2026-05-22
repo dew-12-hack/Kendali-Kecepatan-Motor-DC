@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensors and Transducers - AR Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .neon-border { border: 1px solid rgba(56, 189, 248, 0.2); box-shadow: 0 0 15px rgba(56, 189, 248, 0.1); }
+        .sensor-card:hover { transform: translateY(-4px); border-color: rgba(56, 189, 248, 0.5); }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased select-none">
+
+    <audio id="bgMusic" loop src="https://actions.google.com/sounds/v1/science_fiction/ambient_space_machine.ogg"></audio>
+
+    <div id="pageLogin" class="flex-1 flex flex-col justify-center items-center p-4">
+        <div class="w-full max-w-sm bg-slate-900 p-6 rounded-2xl neon-border text-center flex flex-col gap-5">
+            <div class="flex justify-center gap-4 opacity-70 text-xs text-slate-400">
+                <span class="border border-slate-700 px-2 py-0.5 rounded">RISTEKDIKTI</span>
+                <span class="border border-slate-700 px-2 py-0.5 rounded">UNY</span>
+            </div>
+            
+            <div class="my-2">
+                <div class="w-20 h-20 bg-cyan-950 border border-cyan-500 text-cyan-400 rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-cyan-500/10">
+                    <i data-lucide="cpu" class="w-10 h-10 animate-pulse"></i>
+                </div>
+                <h1 class="text-xl font-black mt-3 text-cyan-400 tracking-wide uppercase">Sensors & Transducers</h1>
+                <p class="text-xs text-slate-400 mt-1">Augmented Reality Core Dashboard</p>
+            </div>
+
+            <div class="text-left flex flex-col gap-3">
+                <div>
+                    <label class="text-xs font-semibold text-slate-400 block mb-1">Operator ID</label>
+                    <input type="text" id="username" value="admin_sensor" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-cyan-500 text-slate-300">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-400 block mb-1">Sandi Akses</label>
+                    <input type="password" id="password" value="12345" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-cyan-500 text-slate-300">
+                </div>
+            </div>
+
+            <button id="btnLogin" class="w-full py-2.5 bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-white font-bold rounded-xl transition-all shadow-md text-sm uppercase tracking-wider">
+                Masuk Sistem
+            </button>
+        </div>
+
+        <div id="loadingOverlay" class="hidden fixed inset-0 bg-slate-950/90 z-50 flex flex-col justify-center items-center gap-3">
+            <div class="w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-sm font-semibold text-cyan-400 tracking-widest uppercase">Memuat Basis Data Sensor...</p>
+        </div>
+    </div>
+
+
+    <header id="globalHeader" class="hidden bg-slate-900 border-b border-slate-800 px-4 py-3 justify-between items-center sticky top-0 z-40">
+        <div class="flex items-center gap-2">
+            <div class="flex flex-col text-[8px] font-bold text-slate-500 leading-none tracking-tight">
+                <span>RISTEKDIKTI</span>
+                <span>UNY</span>
+            </div>
+            <div class="h-4 w-[1px] bg-slate-800"></div>
+            <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Sensors & Transducers</span>
+        </div>
+        
+        <div class="flex items-center gap-3">
+            <button id="btnToggleMusic" class="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-400 rounded-lg transition-colors" title="Mute/Unmute Musik">
+                <i data-lucide="music-4" id="musicIcon"></i>
+            </button>
+            <button id="btnGlobalExit" class="p-1.5 bg-rose-950/50 border border-rose-900 text-rose-400 rounded-lg hover:bg-rose-900 transition-colors" title="Keluar Aplikasi">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </header>
+
+
+    <main id="pageMenu" class="hidden flex-1 p-4 md:p-6 max-w-4xl mx-auto w-full flex flex-col gap-6">
+        
+        <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-800 flex justify-between items-center">
+            <div>
+                <h2 class="text-lg font-bold text-white flex items-center gap-2"><i data-lucide="layers" class="text-cyan-400 w-5 h-5"></i> Scan Augmented Reality</h2>
+                <p class="text-xs text-slate-400 mt-0.5">Silakan pilih salah satu opsi Menu Pilihan Sensor di bawah ini untuk memulai simulasi objek 3D.</p>
+            </div>
+            <button id="btnOverview" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                <i data-lucide="info" class="w-3.5 h-3.5 text-cyan-400"></i> Over View
+            </button>
+        </div>
+
+        <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Sensor Menu Options</h3>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                <button onclick="bukaSimulasi('Reed Switch Sensor', 'Menggunakan medan magnet untuk menyambung/memutus kontak saklar logam.')" class="sensor-card p-4 bg-slate-900 border border-slate-800 rounded-xl text-left flex flex-col justify-between h-28 transition-all">
+                    <i data-lucide="magnet" class="text-cyan-400 w-6 h-6"></i>
+                    <span class="text-xs font-bold text-slate-200">Reed Switch Sensor</span>
+                </button>
+                <button onclick="bukaSimulasi('Flame Sensor', 'Mendeteksi keberadaan radiasi infra merah dari nyala api gas/kebakaran.')" class="sensor-card p-4 bg-slate-900 border border-slate-800 rounded-xl text-left flex flex-col justify-between h-28 transition-all">
+                    <i data-lucide="flame" class="text-amber-500 w-6 h-6"></i>
+                    <span class="text-xs font-bold text-slate-200">Flame Sensor</span>
+                </button>
+                <button onclick="bukaSimulasi('MQ-7 Sensor', 'Sensor elektrokimia yang sangat sensitif terhadap gas Karbon Monoksida (CO).')" class="sensor-card p-4 bg-slate-900 border border-slate-800 rounded-xl text-left flex flex-col justify-between h-28 transition-all">
+                    <i data-lucide="wind" class="text-emerald-400 w-6 h-6"></i>
+                    <span class="text-xs font-bold text-slate-200">MQ-7 Sensor</span>
+                </button>
+                <button onclick="bukaSimulasi('Sound Sensor Activation', 'Mengubah gelombang suara akustik menjadi sinyal output listrik digital.')" class="sensor-card p-4 bg-slate-900 border border-slate-800 rounded-xl text-left flex flex-col justify-between h-28 transition-all">
+                    <i data-lucide="mic" class="text-purple-400 w-6 h-6"></i>
+                    <span class="text-xs font-bold text-slate-200">Sound Sensor Activation</span>
+                </button>
+                <button onclick="bukaSimulasi('PIR Sensor', 'Passive Infrared Sensor untuk mendeteksi pergerakan makhluk hidup berbasis suhu tubuh.')" class="sensor-card p-4 bg-slate-900 border border-slate-800 rounded-xl text-left flex flex-col justify-between h-28 transition-all">
+                    <i data-lucide="scan-eye" class="text-indigo-400 w-6 h-6"></i>
+                    <span class="text-xs font-bold text-slate-200">PIR Sensor</span>
+                </button>
+                <button onclick="bukaSimulasi('Soil Moisture Sensor', 'Mengukur tingkat kelembapan atau kadar air di dalam media tanam/tanah.')" class="sensor-card p-4 bg-slate-900 border border-slate-800 rounded-xl text-left flex flex-col justify-between h-28 transition-all">
+                    <i data-lucide="droplet" class="text-blue-400 w-6 h-6"></i>
+                    <span class="text-xs font-bold text-slate-200">Soil Moisture Sensor</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+
+    <main id="pageSimulation" class="hidden flex-1 p-4 flex flex-col gap-4 max-w-4xl mx-auto w-full">
+        <div class="flex justify-between items-center bg-slate-900 p-3 rounded-xl border border-slate-800">
+            <button id="btnBackToHome" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-medium flex items-center gap-1">
+                <i data-lucide="home" class="w-3.5 h-3.5 text-cyan-400"></i> Beranda AR
+            </button>
+            <h2 id="simSensorTitle" class="text-sm font-black text-cyan-400 tracking-wide uppercase">Nama Sensor</h2>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl flex-1 relative flex flex-col justify-center items-center p-6 overflow-hidden min-h-[300px]">
+            <div class="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:24px_24px] opacity-20"></div>
+
+            <div id="arObjectContainer" class="z-10 text-center flex flex-col items-center gap-4 transition-transform duration-500">
+                <div class="w-32 h-32 rounded-full bg-cyan-950/60 border-2 border-cyan-500 flex items-center justify-center shadow-2xl shadow-cyan-500/20">
+                    <i data-lucide="box" id="arObjectIcon" class="w-16 h-16 text-cyan-400"></i>
+                </div>
+                <div class="bg-slate-950/80 backdrop-blur px-4 py-2 rounded-xl border border-slate-800">
+                    <p class="text-xs text-slate-400 uppercase tracking-widest">Status Deteksi Objek 3D</p>
+                    <p id="arStatusText" class="text-sm font-bold text-emerald-400 mt-0.5">Siap Berinteraksi (0°)</p>
+                </div>
+            </div>
+
+            <div id="infoBox" class="hidden absolute inset-x-4 bottom-4 bg-slate-950/95 border border-cyan-800 p-4 rounded-xl z-20">
+                <div class="flex justify-between items-start border-b border-slate-800 pb-1.5 mb-1.5">
+                    <span class="text-xs font-bold text-cyan-400 uppercase tracking-wide">Information Check</span>
+                    <button id="btnCloseInfo" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <p id="simSensorDesc" class="text-xs text-slate-300 leading-relaxed">Deskripsi teknis mendalam mengenai cara kerja dan jangkauan pemantauan transduser listrik.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+            <button id="btnViewInfo" class="py-2.5 bg-slate-900 border border-slate-800 hover:bg-slate-800 text-xs font-bold rounded-xl flex flex-col items-center gap-1">
+                <i data-lucide="file-text" class="w-4 h-4 text-cyan-400"></i>
+                <span>View Info</span>
+            </button>
+            <button id="btnRotation" class="py-2.5 bg-slate-900 border border-slate-800 hover:bg-slate-800 text-xs font-bold rounded-xl flex flex-col items-center gap-1">
+                <i data-lucide="rotate-3d" class="w-4 h-4 text-purple-400"></i>
+                <span>Rotation 360°</span>
+            </button>
+            <button id="btnSimulation" class="py-2.5 bg-cyan-600 hover:bg-cyan-500 text-xs font-bold rounded-xl text-white flex flex-col items-center gap-1">
+                <i data-lucide="play-circle" class="w-4 h-4"></i>
+                <span>Simulation</span>
+            </button>
+        </div>
+    </main>
+
+
+    <div id="modalExit" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl max-w-xs w-full text-center flex flex-col gap-4">
+            <p class="text-sm font-semibold text-slate-200">Apakah Anda yakin ingin keluar dari aplikasi?</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button id="btnConfirmExitYes" class="py-2 bg-rose-600 hover:bg-rose-500 text-xs font-bold rounded-xl text-white uppercase">Ya, Keluar</button>
+                <button id="btnConfirmExitNo" class="py-2 bg-slate-800 hover:bg-slate-700 text-xs font-bold rounded-xl text-slate-300 uppercase">Tidak</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalOverview" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl max-w-md w-full flex flex-col gap-3">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                <h3 class="font-bold text-cyan-400 text-sm uppercase tracking-wider">Over View - Cakupan Kompetensi</h3>
+                <button id="btnCloseOverview" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="text-xs text-slate-300 flex flex-col gap-2 leading-relaxed">
+                <p class="font-bold text-white">Kompetensi Inti:</p>
+                <p>Memahami karakteristik fisik, prinsip kerja, serta implementasi sensor digital dan analog dalam kehidupan sehari-hari berbasis visualisasi Tiga Dimensi (3D).</p>
+                <p class="font-bold text-white mt-1">Tim Peneliti / Pengembang:</p>
+                <p class="p-2 bg-slate-950 rounded border border-slate-800 font-mono text-[11px]">Lab Otomasi Industri & Robotika - Universitas Negeri Yogyakarta (UNY)</p>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Inisialisasi library icon
+        lucide.createIcons();
+
+        // Variabel Status Aplikasi
+        let isMuted = true;
+        let currentRotation = 0;
+        let rotationInterval = null;
+
+        // Element Selection
+        const pageLogin = document.getElementById('pageLogin');
+        const pageMenu = document.getElementById('pageMenu');
+        const pageSimulation = document.getElementById('pageSimulation');
+        const globalHeader = document.getElementById('globalHeader');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const modalExit = document.getElementById('modalExit');
+        const modalOverview = document.getElementById('modalOverview');
+        const bgMusic = document.getElementById('bgMusic');
+
+        // Logic 1: Login & Loading Animation
+        document.getElementById('btnLogin').addEventListener('click', () => {
+            loadingOverlay.classList.remove('hidden');
+            setTimeout(() => {
+                loadingOverlay.classList.add('hidden');
+                pageLogin.classList.add('hidden');
+                globalHeader.classList.remove('hidden');
+                globalHeader.classList.add('flex');
+                pageMenu.classList.remove('hidden');
+            }, 1200); // Durasi loading 1.2 detik
+        });
+
+        // Logic 2: Kontrol Musik (Aksi silang logo musik pada storyboard)
+        document.getElementById('btnToggleMusic').addEventListener('click', () => {
+            isMuted = !isMuted;
+            const icon = document.getElementById('musicIcon');
+            if(isMuted) {
+                bgMusic.pause();
+                icon.setAttribute('data-lucide', 'music-4-off');
+                icon.parentElement.classList.replace('text-cyan-400', 'text-slate-400');
+            } else {
+                bgMusic.play().catch(() => console.log("Interaksi user diperlukan untuk memutar musik"));
+                icon.setAttribute('data-lucide', 'music-4');
+                icon.parentElement.classList.replace('text-slate-400', 'text-cyan-400');
+            }
+            lucide.createIcons();
+        });
+
+        // Logic 3: Menu Navigasi ke Halaman Simulasi
+        function bukaSimulasi(namaSensor, deskripsi) {
+            pageMenu.classList.add('hidden');
+            pageSimulation.classList.remove('hidden');
+            
+            document.getElementById('simSensorTitle').innerText = namaSensor;
+            document.getElementById('simSensorDesc').innerText = deskripsi;
+            
+            // Atur icon penunjang visual 3D dummy berdasarkan jenis sensor
+            const arIcon = document.getElementById('arObjectIcon');
+            if(namaSensor.includes('Flame')) arIcon.setAttribute('data-lucide', 'flame');
+            else if(namaSensor.includes('MQ-7')) arIcon.setAttribute('data-lucide', 'wind');
+            else if(namaSensor.includes('Sound')) arIcon.setAttribute('data-lucide', 'unplug');
+            else if(namaSensor.includes('PIR')) arIcon.setAttribute('data-lucide', 'eye');
+            else if(namaSensor.includes('Moisture')) arIcon.setAttribute('data-lucide', 'droplets');
+            else arIcon.setAttribute('data-lucide', 'component');
+            
+            // Reset status simulasi internal
+            hentikanRotasi();
+            document.getElementById('infoBox').classList.add('hidden');
+            lucide.createIcons();
+        }
+
+        // Kembali dari Simulasi ke Halaman Utama (Home Logo pda Storyboard)
+        document.getElementById('btnBackToHome').addEventListener('click', () => {
+            pageSimulation.classList.add('hidden');
+            pageMenu.classList.remove('hidden');
+            hentikanRotasi();
+        });
+
+        // Logic 4: Tombol-Tombol Aksi di Halaman Simulasi (View Info, Rotation, Simulation)
+        document.getElementById('btnViewInfo').addEventListener('click', () => {
+            document.getElementById('infoBox').classList.toggle('hidden');
+        });
+        document.getElementById('btnCloseInfo').addEventListener('click', () => {
+            document.getElementById('infoBox').classList.add('hidden');
+        });
+
+        // Rotasi 360 Derajat
+        document.getElementById('btnRotation').addEventListener('click', () => {
+            if(rotationInterval) {
+                hentikanRotasi();
+            } else {
+                rotationInterval = setInterval(() => {
+                    currentRotation = (currentRotation + 5) % 360;
+                    document.getElementById('arObjectContainer').style.transform = `rotate(${currentRotation}deg)`;
+                    document.getElementById('arStatusText').innerText = `Memutar Otomatis (${currentRotation}°)`;
+                }, 50);
+                document.getElementById('btnRotation').classList.replace('bg-slate-900', 'bg-purple-950');
+            }
+        });
+
+        function hentikanRotasi() {
+            if(rotationInterval) {
+                clearInterval(rotationInterval);
+                rotationInterval = null;
+            }
+            currentRotation = 0;
+            document.getElementById('arObjectContainer').style.transform = `rotate(0deg)`;
+            document.getElementById('arStatusText').innerText = `Siap Berinteraksi (0°)`;
+            document.getElementById('btnRotation').classList.replace('bg-purple-950', 'bg-slate-900');
+        }
+
+        // Tombol Aksi "Simulation" (Memberikan efek pulsa deteksi)
+        document.getElementById('btnSimulation').addEventListener('click', () => {
+            const textStatus = document.getElementById('arStatusText');
+            textStatus.innerText = "MENDETEKSI SINYAL AKTIF!";
+            textStatus.classList.replace('text-emerald-400', 'text-amber-400');
+            
+            const container = document.getElementById('arObjectContainer');
+            container.classList.add('scale-110');
+            
+            setTimeout(() => {
+                container.classList.remove('scale-110');
+                textStatus.innerText = `Siap Berinteraksi (${currentRotation}°)`;
+                textStatus.classList.replace('text-amber-400', 'text-emerald-400');
+            }, 1000);
+        });
+
+        // Logic 5: Pop-up Exit Aplikasi & Overview (Dialog Konfirmasi)
+        document.getElementById('btnGlobalExit').addEventListener('click', () => modalExit.classList.remove('hidden'));
+        document.getElementById('btnConfirmExitNo').addEventListener('click', () => modalExit.classList.add('hidden'));
+        document.getElementById('btnConfirmExitYes').addEventListener('click', () => {
+            modalExit.classList.add('hidden');
+            globalHeader.classList.replace('flex', 'hidden');
+            pageMenu.classList.add('hidden');
+            pageSimulation.classList.add('hidden');
+            pageLogin.classList.remove('hidden');
+        });
+
+        document.getElementById('btnOverview').addEventListener('click', () => modalOverview.classList.remove('hidden'));
+        document.getElementById('btnCloseOverview').addEventListener('click', () => modalOverview.classList.add('hidden'));
+    </script>
+</body>
+</html>
